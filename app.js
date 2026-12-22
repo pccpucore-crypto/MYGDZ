@@ -78,17 +78,6 @@ function render(){
  const mapping=hash==='maps'||!!map
  $('#mapNav').classList.toggle('on',mapping)
  document.body.classList.toggle('mapping',mapping)
- const guide=study.find(s=>s.key===hash)
- const learning=hash==='notes'||!!guide
- input.placeholder=learning?'Поиск по году, термину или §':'Поиск по теме или странице'
- if(learning){
-  for(const el of document.querySelectorAll('#answers,#saved,#retellNav'))el.classList.remove('on')
-  $('#summaries').classList.add('on')
-  document.body.classList.toggle('reading',!!guide)
-  $('.meta').lastChild.textContent='Учебник'
-  $('.hero > p').textContent='В. Р. Мединский, А. В. Торкунов'
-  return renderStudy(guide)
- }
  if(mapping){
   for(const el of document.querySelectorAll('#answers,#summaries,#saved,#retellNav'))el.classList.remove('on')
   document.body.classList.toggle('reading',!!map)
@@ -106,25 +95,21 @@ function render(){
  return renderStories(hash)
  }
  const current=items.find(x=>x.key===hash)
- const mode=current?.mode||(hash==='short'?'n':'a')
+ const mode=current?.mode||(hash==='notes'?'n':'a')
  const isAnswer=mode==='a',groups=isAnswer?lessons:notes
  document.body.classList.toggle('reading',Boolean(current))
  for(const [id,on] of [['answers',isAnswer&&!collection],['summaries',!isAnswer&&!collection],['saved',collection]])$('#'+id).classList.toggle('on',on)
  if(collection){
- layout.innerHTML='<section class="collection"><h2>Закладки</h2>'+(saved.length?saved.map(k=>items.find(x=>x.key===k)||contours.find(x=>x.key===k)||study.find(x=>x.key===k)).filter(Boolean).map(link).join(''):'<p>Пока нет закладок. Нажми на значок '+icon('bookmark')+' у решения или конспекта, чтобы сохранить его здесь.</p>')+'</section>'
+ layout.innerHTML='<section class="collection"><h2>Закладки</h2>'+(saved.length?saved.map(k=>items.find(x=>x.key===k)||contours.find(x=>x.key===k)).filter(Boolean).map(link).join(''):'<p>Пока нет закладок. Нажми на значок '+icon('bookmark')+' у решения или конспекта, чтобы сохранить его здесь.</p>')+'</section>'
  return
  }
- if(!current){
- catalog(groups,mode)
- if(!isAnswer)layout.querySelector('.catalog h2').innerHTML='<a href="#notes" class="back">Подробные конспекты по учебнику</a>Краткие конспекты по тетради'
- return
- }
+ if(!current)return catalog(groups,mode)
  const {key,i,j,num,title,p,answer,detail,end,entry}=current
  const count=isAnswer?groups[i][2].length:0
  const chapter=k=>groups[k]&&mode+'-'+k+'-0'
  const task=k=>k>=0&&k<count&&'a-'+i+'-'+k
  layout.innerHTML=`<article>
- <div class="row"><a class="back" href="${p?'#answers':'#short'}">${icon('list')}${p?'Все параграфы':'Краткие конспекты'}</a>
+ <div class="row"><a class="back" href="${p?'#answers':'#notes'}">${icon('list')}${p?'Все параграфы':'Все темы'}</a>
  ${p?`<button class="photo">${icon('photo')}Фото тетради</button>`:'Конспект'}</div>
  <div class="chapter">
  ${arrow('prevChapter','left','Предыдущий параграф',chapter(i-1))}
@@ -132,7 +117,6 @@ function render(){
  ${arrow('nextChapter','right','Следующий параграф',chapter(i+1))}
  </div>
  ${storyButton(num)}
- ${topicMap[num]?`<div class="noteLinks">${topicMap[num].map(i=>`<a href="#${study[i].key}">Конспект · § ${study[i].num}</a>`).join('')}</div>`:''}
  ${p?`<div class="taskbar">
  ${arrow('prevTask','left','Предыдущее задание',task(j-1))}
  <form id="jump" novalidate>
@@ -147,7 +131,7 @@ function render(){
  <div class="row"><h3>${p?current.name:'Главное по теме'}</h3><div class="pages">${p?span(entry):''}<button class="icon" id="mark"></button></div></div>
  ${solution(current)}
  <div class="actions"><button id="copy">${icon('copy')}Копировать</button>
- ${p&&task(j+1)?`<a class="next" href="#${task(j+1)}">Задание ${j+2}${icon('right')}</a>`:chapter(i+1)?`<a class="next" href="#${chapter(i+1)}">${sectionTag(groups[i+1][0])}${icon('right')}</a>`:`<a class="next" href="${p?'#answers':'#short'}">К списку</a>`}</div></article>`
+ ${p&&task(j+1)?`<a class="next" href="#${task(j+1)}">Задание ${j+2}${icon('right')}</a>`:chapter(i+1)?`<a class="next" href="#${chapter(i+1)}">${sectionTag(groups[i+1][0])}${icon('right')}</a>`:`<a class="next" href="${p?'#answers':'#notes'}">К списку</a>`}</div></article>`
  if(num==='Проект'){for(const el of layout.querySelectorAll('.taskbar,.numbers'))el.style.display='none'}
  if(p){
  const field=$('#task')
@@ -225,7 +209,7 @@ function show(title,html,info=true){
 }
 $('#close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal)modal.close()}
-$('#about').onclick=()=>show('О материалах','<p>Е. С. Чиликина. «История России с древнейших времён до начала XVI века». Рабочая тетрадь для 6 класса, «Просвещение».</p><p>Решения составлены по фото страниц 6–94. В отдельном разделе — 12 контурных карт на страницах 2–14 с ответами и примерными схемами. Включены три блока ВПР и два примера проектных отчётов. Для карт и творческих работ приведены варианты выполнения.</p><p>Подробные конспекты § 1–43 опираются на учебник В. Р. Мединского и А. В. Торкунова 2025 года. Краткие конспекты § 11–29 составлены по темам <a href="https://trojden.com/books/russian-history/russian-history-6-class-chernikova-2021/" target="_blank" rel="noopener">учебника Т. В. Черниковой</a>. Закладки хранятся в этом браузере.</p>')
+$('#about').onclick=()=>show('О материалах','<p>Е. С. Чиликина. «История России с древнейших времён до начала XVI века». Рабочая тетрадь для 6 класса, «Просвещение».</p><p>Решения составлены по фото страниц 6–94. В отдельном разделе — 12 контурных карт на страницах 2–14 с ответами и примерными схемами. Включены три блока ВПР и два примера проектных отчётов. Для карт и творческих работ приведены варианты выполнения.</p><p>Конспекты § 11–29 составлены по темам <a href="https://trojden.com/books/russian-history/russian-history-6-class-chernikova-2021/" target="_blank" rel="noopener">учебника Т. В. Черниковой</a>. Закладки хранятся в этом браузере.</p>')
 const clean=s=>s.toLowerCase().replaceAll('ё','е').trim()
 input.oninput=()=>{
  const q=clean(input.value)
@@ -243,8 +227,7 @@ input.oninput=()=>{
  }).map(s=>`<a href="${storyHash([s.i])}">${s.title}<small>Пересказ · Учебник § ${s.num} · С. ${s.pages}</small></a>`).join('')
  const mapHits=contours.filter(m=>page?+page[1]>=m.page&&+page[1]<=m.end:clean([m.label,m.name,m.written].join(' ')).includes(q)).map(link).join('')
  const answers=document.body.classList.contains('mapping')?mapHits+hits.map(link).join(''):hits.map(link).join('')+mapHits
- const studyHits=findStudy(q,page,par)
- results.innerHTML=($('#summaries').classList.contains('on')?studyHits+answers+bookHits:$('#retellNav').classList.contains('on')?bookHits+studyHits+answers:answers+studyHits+bookHits)||'<p>Ничего не найдено. Попробуй тему, § или страницу из тетради или учебника.</p>'
+ results.innerHTML=($('#retellNav').classList.contains('on')?bookHits+answers:answers+bookHits)||'<p>Ничего не найдено. Попробуй тему, § или страницу из тетради или учебника.</p>'
  results.scrollTop=0
 }
 document.addEventListener('keydown',e=>{

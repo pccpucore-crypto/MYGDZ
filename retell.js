@@ -73,7 +73,7 @@ function renderStories(hash){
  const index=ids[0]
  layout.innerHTML=`<article class="story"><div class="row"><a class="back" href="#stories">${icon('list')}Все главы</a><a class="back" href="#stories-${ids.join('-')}">Выбрать темы</a></div>
  <div class="readerTools"><button class="retell" id="listen">Слушать пересказ</button><button id="storyCopy">${icon('copy')} Копировать</button></div><p role="status" id="speechStatus"></p>
- ${list.map(s=>`<section><div class="row"><b>Глава ${['I','II','III','IV'][s.chapter]} · § ${s.num}</b><a href="${textbookUrl}#page=${parseInt(s.pages)}" target="_blank" rel="noopener">Учебник, с. ${s.pages} ↗</a></div><h2>${s.title}</h2><p>${s.first}</p><p>${s.last}</p><a class="back" href="#${study[s.i].key}">Подробный конспект, даты и определения</a></section>`).join('')}
+ ${list.map(s=>`<section><div class="row"><b>Глава ${['I','II','III','IV'][s.chapter]} · § ${s.num}</b><a href="${textbookUrl}#page=${parseInt(s.pages)}" target="_blank" rel="noopener">Учебник, с. ${s.pages} ↗</a></div><h2>${s.title}</h2><p>${s.first}</p><p>${s.last}</p></section>`).join('')}
  <div class="actions">${index>0?`<a id="prevChapter" href="${storyHash([index-1])}">${icon('left')} § ${stories[index-1].num}</a>`:''}
  ${stories[ids.at(-1)+1]?`<a id="nextChapter" class="next" href="${storyHash([ids.at(-1)+1])}">§ ${stories[ids.at(-1)+1].num} ${icon('right')}</a>`:''}</div></article>`
  const parts=list.flatMap(s=>[s.title+'.',s.first,s.last])
